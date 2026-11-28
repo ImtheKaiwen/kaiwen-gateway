@@ -41,6 +41,7 @@ from kaiwen_gateway.modules.voice.semantic import (
     MAX_TOOL_ARGUMENTS_BYTES,
     MAX_TRANSCRIPT_TEXT_CHARS,
     BoundedSemanticEventChannel,
+    GuidanceMode,
     ProviderErrorEvent,
     ResponseLifecycleEvent,
     SemanticCapabilities,
@@ -53,6 +54,7 @@ from kaiwen_gateway.modules.voice.semantic import (
     ToolResult,
     TranscriptEvent,
     UnsupportedSemanticCapabilityError,
+    validate_guidance,
 )
 
 # Live errors that leave the session open (Responses delegation only).
@@ -62,6 +64,7 @@ _NONFATAL_DELEGATION_ERRORS = frozenset(
 # Prefix of the event_id on every delegation command this adapter sends, so a rejection
 # of one of them is reported without tearing down the audio session.
 _COMMAND_PREFIX = "kg_dlg_"
+_GUIDANCE_PREFIX = "kg_gdn_"
 _CANCELLED_OUTPUT = '{"ok": false, "error": "cancelled_by_application"}'
 
 
@@ -191,6 +194,7 @@ class OpenAIGPTLiveMediaAdapter:
         self._tool_calls = ToolCallTracker()
         self._ledger = DelegationLedger()
         self._command_seq = 0
+        self._guidance_seq = 0
         self._delegation_rejected = False
         self._rejected_tool_calls = 0
 
@@ -281,6 +285,43 @@ class OpenAIGPTLiveMediaAdapter:
                 "semantic events are disabled (enable_semantic_events=False)"
             )
         return await self._semantic.receive()
+
+    @property
+    def guidance_mode(self) -> GuidanceMode:
+        """Session instructions are fixed at start; later text can only be appended."""
+        return "append"
+
+    async def set_guidance(self, guidance: str | None, *, reset_note: str | None = None) -> None:
+        """Send ``session.instructions.append`` for the whole session.
+
+        The provider documents that appended instructions may interrupt speech in
+        progress, so callers choose when to send. Withdrawing guidance (``None``)
+        appends ``reset_note``.
+        """
+        if guidance is None and reset_note is None:
+            raise ValueError("reset_note is required to withdraw appended guidance")
+        text = validate_guidance(guidance if guidance is not None else str(reset_note))
+        self._raise_if_closed()
+        async with self._cancel_lock:
+            self._raise_if_closed()
+            transport = self._transport
+            if transport is None or not self._session_started_event.is_set():
+                raise MediaPortClosedError("OpenAI GPT-Live session has not started")
+            self._guidance_seq += 1
+            try:
+                await asyncio.wait_for(
+                    transport.send_json(
+                        {
+                            "type": "session.instructions.append",
+                            "event_id": f"{_GUIDANCE_PREFIX}{self._guidance_seq}",
+                            "delegation_id": None,
+                            "content": text,
+                        }
+                    ),
+                    timeout=self._config.cancel_timeout_seconds,
+                )
+            except TimeoutError as exc:
+                raise OpenAIGPTLiveError("Timed out sending guidance") from exc
 
     async def submit_tool_result(self, result: ToolResult) -> None:
         """Send ``response.item.create`` and continue once the backend batch is answered."""
@@ -704,6 +745,14 @@ class OpenAIGPTLiveMediaAdapter:
 
         if event_type == "error":
             err_obj = event.get("error")
+            if isinstance(err_obj, dict) and str(err_obj.get("client_event_id") or "").startswith(
+                _GUIDANCE_PREFIX
+            ):
+                # A rejected guidance append leaves the conversation usable.
+                self._emit_provider_error(
+                    "guidance_rejected", str(err_obj.get("message") or "guidance rejected")
+                )
+                return
             if isinstance(err_obj, dict) and self._config.responses_delegation is not None:
                 delegation_code = str(err_obj.get("code") or "")
                 command_id = str(err_obj.get("client_event_id") or "")
