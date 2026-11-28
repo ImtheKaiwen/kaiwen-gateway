@@ -44,6 +44,10 @@ __all__ = [
     "MAX_TOOL_ARGUMENTS_BYTES",
     "MAX_TOOL_RESULT_BYTES",
     "MAX_TRANSCRIPT_TEXT_CHARS",
+    "MAX_GUIDANCE_CHARS",
+    "ConversationGuidancePort",
+    "GuidanceMode",
+    "validate_guidance",
     "SemanticCapabilities",
     "ToolDeclaration",
     "ToolResult",
@@ -72,6 +76,8 @@ DEFAULT_SEMANTIC_QUEUE_CAPACITY: Final[int] = 64
 MAX_TOOL_ARGUMENTS_BYTES: Final[int] = 32_768
 MAX_TOOL_RESULT_BYTES: Final[int] = 32_768
 MAX_TRANSCRIPT_TEXT_CHARS: Final[int] = 4_000
+# Kept well below GPT-Live's documented 500-token limit for appended instructions.
+MAX_GUIDANCE_CHARS: Final[int] = 1_000
 MAX_PENDING_TOOL_CALLS: Final[int] = 32
 _SETTLED_HISTORY: Final[int] = 256
 
@@ -300,6 +306,51 @@ class SemanticRealtimePort(Protocol):
             MediaPortClosedError: If the port is closed.
         """
         ...
+
+
+# ------------------------------------------------------------------- guidance
+GuidanceMode = Literal["replace", "append"]
+
+
+@runtime_checkable
+class ConversationGuidancePort(Protocol):
+    """Optional protocol for AI ports that accept guidance while a session runs.
+
+    Guidance is short, application-authored behaviour text (for example how to speak).
+    It is trusted input to the model: never pass caller or model text through it.
+    """
+
+    @property
+    def guidance_mode(self) -> GuidanceMode:
+        """``replace``: the latest guidance supersedes earlier guidance on the wire.
+        ``append``: earlier text stays in the session and can only be superseded."""
+        ...
+
+    async def set_guidance(self, guidance: str | None, *, reset_note: str | None = None) -> None:
+        """Apply ``guidance`` to the running session, or withdraw it with ``None``.
+
+        Args:
+            guidance: Text of at most ``MAX_GUIDANCE_CHARS`` characters.
+            reset_note: Used only to withdraw guidance in ``append`` mode, where it is
+                required: text telling the model the earlier guidance no longer applies.
+
+        Raises:
+            ValueError: Empty or oversized text, or a missing ``reset_note``.
+            MediaPortClosedError: If the session is closed or not yet connected.
+
+        A provider rejection of guidance is not fatal to the session; it is reported as
+        a non-fatal ``ProviderErrorEvent`` when semantic events are enabled.
+        """
+        ...
+
+
+def validate_guidance(text: str) -> str:
+    """Return ``text`` stripped, or raise ``ValueError`` if it cannot be sent."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("guidance must be a non-empty string")
+    if len(text) > MAX_GUIDANCE_CHARS:
+        raise ValueError(f"guidance exceeds {MAX_GUIDANCE_CHARS} characters")
+    return text.strip()
 
 
 # --------------------------------------------------------------------- channel
