@@ -37,6 +37,7 @@ from kaiwen_gateway.modules.voice.semantic import (
     MAX_TOOL_ARGUMENTS_BYTES,
     MAX_TRANSCRIPT_TEXT_CHARS,
     BoundedSemanticEventChannel,
+    GuidanceMode,
     ProviderErrorEvent,
     ResponseLifecycleEvent,
     SemanticCapabilities,
@@ -49,7 +50,11 @@ from kaiwen_gateway.modules.voice.semantic import (
     ToolResult,
     TranscriptEvent,
     UnsupportedSemanticCapabilityError,
+    validate_guidance,
 )
+
+# Prefix of the event_id on guidance updates, so a rejection is recognised.
+_GUIDANCE_PREFIX = "kg_gdn_"
 
 
 class _EOFSentinel:
@@ -172,6 +177,7 @@ class OpenAIRealtimeMediaAdapter:
             else None
         )
         self._tool_calls = ToolCallTracker()
+        self._guidance_seq = 0
         self._session_ready_emitted = False
         self._semantic_closed = False
         self._rejected_tool_calls = 0
@@ -247,6 +253,40 @@ class OpenAIRealtimeMediaAdapter:
                 "semantic events are disabled (enable_semantic_events=False)"
             )
         return await self._semantic.receive()
+
+    @property
+    def guidance_mode(self) -> GuidanceMode:
+        """``session.update`` replaces ``instructions`` as a whole."""
+        return "replace"
+
+    async def set_guidance(self, guidance: str | None, *, reset_note: str | None = None) -> None:
+        """Send ``session.update`` with the base instructions followed by ``guidance``.
+
+        ``None`` restores the base instructions (an empty string clears them when the
+        session had none). ``reset_note`` is not needed for replacement and is ignored.
+        """
+        text = None if guidance is None else validate_guidance(guidance)
+        instructions = "\n\n".join(p for p in (self._config.instructions, text) if p)
+        self._raise_if_closed()
+        async with self._cancel_lock:
+            self._raise_if_closed()
+            transport = self._transport
+            if transport is None:
+                raise MediaPortClosedError("OpenAI Realtime transport is not connected")
+            self._guidance_seq += 1
+            try:
+                await asyncio.wait_for(
+                    transport.send_json(
+                        {
+                            "type": "session.update",
+                            "event_id": f"{_GUIDANCE_PREFIX}{self._guidance_seq}",
+                            "session": {"type": "realtime", "instructions": instructions},
+                        }
+                    ),
+                    timeout=self._config.cancel_timeout_seconds,
+                )
+            except TimeoutError as exc:
+                raise OpenAIRealtimeError("Timed out sending guidance") from exc
 
     async def submit_tool_result(self, result: ToolResult) -> None:
         """Send ``function_call_output`` for a pending call, then ``response.create``."""
@@ -657,6 +697,18 @@ class OpenAIRealtimeMediaAdapter:
                     return
                 msg = str(err_obj.get("message") or "OpenAI Realtime error")
                 safe_msg = sanitize_provider_message(msg, self._config.api_key)
+                # A rejected guidance update leaves the conversation usable.
+                if str(err_obj.get("event_id") or "").startswith(_GUIDANCE_PREFIX):
+                    self._emit_semantic(
+                        ProviderErrorEvent(
+                            sequence=self._next_seq(),
+                            turn_id=self._current_turn_id,
+                            code="guidance_rejected",
+                            message=f"{str(code)[:64]}: {safe_msg}"[:300],
+                            fatal=False,
+                        )
+                    )
+                    return
                 self._last_provider_error_code = str(code)[:64]
                 raise OpenAIRealtimeError(f"OpenAI Realtime error ({code}): {safe_msg}")
             raise OpenAIRealtimeError("OpenAI Realtime returned an error event")

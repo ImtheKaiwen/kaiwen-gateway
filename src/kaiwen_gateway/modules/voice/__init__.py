@@ -44,12 +44,15 @@ from kaiwen_gateway.modules.voice.ports import (
 )
 from kaiwen_gateway.modules.voice.semantic import (
     DEFAULT_SEMANTIC_QUEUE_CAPACITY,
+    MAX_GUIDANCE_CHARS,
     MAX_TOOL_ARGUMENTS_BYTES,
     MAX_TOOL_RESULT_BYTES,
     MAX_TRANSCRIPT_TEXT_CHARS,
     SEMANTIC_CONTRACT_VERSION,
     BoundedSemanticEventChannel,
+    ConversationGuidancePort,
     DuplicateToolResultError,
+    GuidanceMode,
     MalformedToolArgumentsError,
     ProviderErrorEvent,
     ResponseLifecycleEvent,
@@ -69,6 +72,7 @@ from kaiwen_gateway.modules.voice.semantic import (
     UnknownToolCallError,
     UnsupportedSemanticCapabilityError,
     parse_tool_arguments,
+    validate_guidance,
 )
 from kaiwen_gateway.modules.voice.telemetry import (
     DEFAULT_LATENCY_WINDOW_SIZE,
@@ -144,6 +148,10 @@ __all__ = [
     "SessionLifecycleEvent",
     "SemanticEvent",
     "SemanticRealtimePort",
+    "ConversationGuidancePort",
+    "GuidanceMode",
+    "MAX_GUIDANCE_CHARS",
+    "validate_guidance",
     "BoundedSemanticEventChannel",
     "ToolCallTracker",
     "SemanticChannelError",
