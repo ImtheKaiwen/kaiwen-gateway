@@ -1,17 +1,17 @@
 # Kaiwen Gateway
 
 [![PyPI](https://img.shields.io/badge/PyPI-kaiwen--gateway%200.1.0b2-blue)](https://pypi.org/project/kaiwen-gateway/)
-[![Latest Experimental Beta](https://img.shields.io/badge/Latest%20Experimental%20Beta-v0.1.0b2-orange)](https://github.com/ImtheKaiwen/kaiwen-gateway/releases/tag/v0.1.0b2)
+[![Latest Experimental Beta](https://img.shields.io/badge/Latest%20Experimental%20Beta-v0.1.0b2-orange)](https://github.com/kaiwen-technologies/kaiwen-gateway/releases/tag/v0.1.0b2)
 
 **A modular, provider-agnostic communication gateway for real-time AI applications.**
 
 > [!IMPORTANT]
-> **Latest Experimental Beta: [`v0.1.0b2`](https://github.com/ImtheKaiwen/kaiwen-gateway/releases/tag/v0.1.0b2) (`Core + Voice + Events + Notifications Beta`, 2026-11-19; `MAINTENANCE — INTEGRATION PENDING`).**
+> **Latest Experimental Beta: [`v0.1.0b2`](https://github.com/kaiwen-technologies/kaiwen-gateway/releases/tag/v0.1.0b2) (`Core + Voice + Events + Notifications Beta`, 2026-11-19; `MAINTENANCE — INTEGRATION PENDING`).**
 > *(Pre-release experimental beta — not GitHub's formal `Latest` stable release designation.)*
 >
 > - **Official PyPI Distribution:** [https://pypi.org/project/kaiwen-gateway/](https://pypi.org/project/kaiwen-gateway/) (`pip install kaiwen-gateway==0.1.0b2` or `pip install "kaiwen-gateway[server,redis]==0.1.0b2"`).
-> - **Latest Experimental Beta (`v0.1.0b2`):** Published on [PyPI](https://pypi.org/project/kaiwen-gateway/0.1.0b2/) and [GitHub Releases](https://github.com/ImtheKaiwen/kaiwen-gateway/releases/tag/v0.1.0b2) (superseding `v0.1.0b1`, `v0.1.0a2`, and `v0.1.0a1`). Covers Gateway Core, ASGI server hosting, synthetic telephony/media transports, `VoiceBridgeSession`, `RealtimeAdapterConformanceSuite`, both **`LIVE_VERIFIED`** OpenAI voice adapters (`openai_realtime` and `openai_gpt_live`), Events (`E1`–`E4`, `/ws/events/v1`, optional `[redis]` Pub/Sub & Streams), Notifications (`N0`–`N4`, mandatory recipient isolation, durable delivery & recovery), and Combined Beta Integration Acceptance ([`docs/GATEWAY_COMBINED_BETA_ACCEPTANCE_REPORT.md`](docs/GATEWAY_COMBINED_BETA_ACCEPTANCE_REPORT.md), PR #74).
-> - **Previous Published Beta (`v0.1.0b1`):** Historical Gateway Core + OpenAI Voice Adapters Beta ([PyPI](https://pypi.org/project/kaiwen-gateway/0.1.0b1/) / [GitHub Releases](https://github.com/ImtheKaiwen/kaiwen-gateway/releases/tag/v0.1.0b1)).
+> - **Latest Experimental Beta (`v0.1.0b2`):** Published on [PyPI](https://pypi.org/project/kaiwen-gateway/0.1.0b2/) and [GitHub Releases](https://github.com/kaiwen-technologies/kaiwen-gateway/releases/tag/v0.1.0b2) (superseding `v0.1.0b1`, `v0.1.0a2`, and `v0.1.0a1`). Covers Gateway Core, ASGI server hosting, synthetic telephony/media transports, `VoiceBridgeSession`, `RealtimeAdapterConformanceSuite`, both **`LIVE_VERIFIED`** OpenAI voice adapters (`openai_realtime` and `openai_gpt_live`), Events (`E1`–`E4`, `/ws/events/v1`, optional `[redis]` Pub/Sub & Streams), Notifications (`N0`–`N4`, mandatory recipient isolation, durable delivery & recovery), and Combined Beta Integration Acceptance ([`docs/GATEWAY_COMBINED_BETA_ACCEPTANCE_REPORT.md`](docs/GATEWAY_COMBINED_BETA_ACCEPTANCE_REPORT.md), PR #74).
+> - **Previous Published Beta (`v0.1.0b1`):** Historical Gateway Core + OpenAI Voice Adapters Beta ([PyPI](https://pypi.org/project/kaiwen-gateway/0.1.0b1/) / [GitHub Releases](https://github.com/kaiwen-technologies/kaiwen-gateway/releases/tag/v0.1.0b1)).
 > - **Pending / Not Yet Supported:** **Experimental beta — production use is not supported.** Kaiwen Agent integration, Kaiwen Speech integration, live Verimor PSTN/WSS interoperability (`FR-INT-007`), and production-readiness assessment remain deferred. Tracked beta limitations: `#68` (Windows timer-flake), `#75` (Linux `SIGTERM` shutdown verification with active mixed workloads), and `#76` (passive idle Redis Pub/Sub readiness detection policy).
 
 Kaiwen Gateway is designed to be both a **reusable Python library** and a **deployable ASGI service**. It accepts connections from external systems, authenticates and isolates them, translates provider-specific protocols into well-defined internal contracts, and bridges live communication to application and AI backends.
@@ -30,7 +30,7 @@ To install from a local checkout or locally built wheel:
 
 ```bash
 # Clone the repository
-git clone https://github.com/ImtheKaiwen/kaiwen-gateway.git
+git clone https://github.com/kaiwen-technologies/kaiwen-gateway.git
 cd kaiwen-gateway
 
 # Option 1: Install development dependencies and ASGI runtime using uv
