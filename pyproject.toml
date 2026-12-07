@@ -54,11 +54,11 @@ server = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ImtheKaiwen/kaiwen-gateway"
-Repository = "https://github.com/ImtheKaiwen/kaiwen-gateway.git"
-Documentation = "https://github.com/ImtheKaiwen/kaiwen-gateway/tree/main/docs"
-Issues = "https://github.com/ImtheKaiwen/kaiwen-gateway/issues"
-Changelog = "https://github.com/ImtheKaiwen/kaiwen-gateway/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/kaiwen-technologies/kaiwen-gateway"
+Repository = "https://github.com/kaiwen-technologies/kaiwen-gateway.git"
+Documentation = "https://github.com/kaiwen-technologies/kaiwen-gateway/tree/main/docs"
+Issues = "https://github.com/kaiwen-technologies/kaiwen-gateway/issues"
+Changelog = "https://github.com/kaiwen-technologies/kaiwen-gateway/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [

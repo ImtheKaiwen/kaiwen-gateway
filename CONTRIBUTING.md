@@ -1,7 +1,7 @@
 # Contributing to Kaiwen Gateway
 
-> **Project:** [Kaiwen Gateway](https://github.com/ImtheKaiwen/kaiwen-gateway)
-> **Repository:** `ImtheKaiwen/kaiwen-gateway`
+> **Project:** [Kaiwen Gateway](https://github.com/kaiwen-technologies/kaiwen-gateway)
+> **Repository:** `kaiwen-technologies/kaiwen-gateway`
 > **Phase:** `MAINTENANCE — INTEGRATION PENDING` (Experimental Beta `v0.1.0b2` released — **Core + Voice + Events + Notifications Beta**, superseding `v0.1.0b1`, `v0.1.0a2`, and `v0.1.0a1`)
 > **Latest published release:** `v0.1.0b2` (PyPI & GitHub Releases)
 > **Document status:** Active contributor guide (accepted 2026-11-01; updated 2026-11-16)
@@ -59,7 +59,7 @@ No production account, real telephone number, customer recording, or paid-provid
 
 ```bash
 # Clone the public repository
-git clone https://github.com/ImtheKaiwen/kaiwen-gateway.git
+git clone https://github.com/kaiwen-technologies/kaiwen-gateway.git
 cd kaiwen-gateway
 
 # Work on a branch (choose a descriptive name)

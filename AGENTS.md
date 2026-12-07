@@ -1,6 +1,6 @@
 # Kaiwen Gateway — Coding Agent Instructions
 
-> **Repository:** `ImtheKaiwen/kaiwen-gateway`
+> **Repository:** `kaiwen-technologies/kaiwen-gateway`
 > **Package:** `kaiwen-gateway` / import `kaiwen_gateway`
 > **Product phase:** `MAINTENANCE — INTEGRATION PENDING` (Public Beta `v0.1.0b2` released — **Core + Voice + Events + Notifications Beta**, superseding `v0.1.0b1`, `v0.1.0a2`, and `v0.1.0a1`)
 > **Published beta:** `0.1.0b2` (PyPI & GitHub Releases; previous beta: `0.1.0b1`)

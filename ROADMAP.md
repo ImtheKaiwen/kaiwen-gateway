@@ -4,7 +4,7 @@
 > **Project phase:** `MAINTENANCE — INTEGRATION PENDING` (Experimental Beta `v0.1.0b2` released; Kaiwen Agent, Kaiwen Speech, and Verimor integrations deferred)
 > **Latest published release:** `v0.1.0b2` (**Core + Voice + Events + Notifications Beta**, 2026-11-19, commit `6865d29`; superseding `v0.1.0b1`, `v0.1.0a2`, and `v0.1.0a1`; tracked beta limitations `#68`, `#75`, `#76`)
 > **Last reviewed:** 2026-11-19
-> **Repository:** `ImtheKaiwen/kaiwen-gateway`
+> **Repository:** `kaiwen-technologies/kaiwen-gateway`
 > **Primary scope:** Reusable Python library and optional ASGI service; **Voice is the only V1 functional module**.
 
 This document describes **the order in which Kaiwen Gateway is built**, the evidence required to close each milestone, and the dependencies that gate the next stage. It is not a substitute for GitHub Issues and Pull Requests.
